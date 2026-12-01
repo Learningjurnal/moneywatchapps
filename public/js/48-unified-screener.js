@@ -391,7 +391,12 @@ function usRenderShell() {
   if (US_STATE.error) {
     html += '<div class="card" style="padding:14px;color:var(--down,#dc2626)">Gagal memuat data: ' + US_STATE.error + '</div>';
   } else if (US_STATE.loading && !US_STATE.loaded) {
-    html += '<div class="card" style="padding:24px;text-align:center;color:var(--text-mute)">Memuat Unified Screener…</div>';
+    html += '<div class="card" style="padding:18px">'
+      + '<div class="skeleton-box" style="height:18px;width:40%;margin-bottom:12px"></div>'
+      + '<div class="skeleton-box" style="height:28px;width:100%;margin-bottom:8px"></div>'
+      + '<div class="skeleton-box" style="height:28px;width:100%;margin-bottom:8px"></div>'
+      + '<div class="skeleton-box" style="height:28px;width:92%"></div>'
+      + '</div>';
   } else {
     html += '<div class="card" style="padding:0;overflow-x:auto">'
       + '<table class="tbl" style="width:100%;font-size:12.5px">'
@@ -581,7 +586,8 @@ function usRenderValidationPanel() {
     + '<div style="font-weight:700;font-size:13px;margin-bottom:6px">B. Forward Paper-Trading Log (lambat, formula lengkap termasuk valuasi) ' + uiInfoIcon('Setiap hari (via cron), sinyal "confirmed" hari itu dicatat otomatis dengan harga entry real. Setelah 20 hari bursa, hasilnya dihitung dari harga real — nol look-ahead bias, tapi butuh waktu terkumpul.') + '</div>';
 
   if (sl.loading && !sl.data) {
-    html += '<div style="color:var(--text-mute);font-size:12px">Memuat…</div>';
+    html += '<div class="skeleton-box" style="height:20px;width:55%;margin-bottom:8px"></div>'
+      + '<div class="skeleton-box" style="height:44px;width:100%"></div>';
   } else if (sl.error) {
     html += '<div style="color:var(--down,#dc2626);font-size:12px">Gagal: ' + sl.error + '</div>';
   } else if (sl.data) {
@@ -618,7 +624,8 @@ function usRenderValidationPanel() {
     + '<div style="font-weight:700;font-size:13px;margin-bottom:6px">C. Kalibrasi Bobot (dari Track B) ' + uiInfoIcon('Memecah win-rate & alpha Track B per level whaleScore dan rentang uptrendScore, supaya terlihat komponen mana yang benar-benar berkorelasi dengan hasil nyata. Ini laporan untuk ditinjau manusia — TIDAK otomatis mengubah bobot formula (percobaan ML otomatis di app ini sebelumnya tidak pernah terbukti prediktif, lihat ml/README.md).') + '</div>';
 
   if (cal.loading && !cal.data) {
-    html += '<div style="color:var(--text-mute);font-size:12px">Memuat…</div>';
+    html += '<div class="skeleton-box" style="height:20px;width:45%;margin-bottom:8px"></div>'
+      + '<div class="skeleton-box" style="height:36px;width:100%"></div>';
   } else if (cal.error) {
     html += '<div style="color:var(--down,#dc2626);font-size:12px">Gagal: ' + cal.error + '</div>';
   } else if (cal.data) {
@@ -651,7 +658,8 @@ function usRenderValidationPanel() {
       html += '<div style="font-size:10.5px;color:var(--text-mute)">Berdasarkan ' + c.resolvedCount + ' sinyal Track B yang sudah selesai horizonnya. Bucket dengan tanda ⚠ punya sampel terlalu kecil untuk disimpulkan.</div>';
     }
   } else {
-    html += '<div style="color:var(--text-mute);font-size:12px">Memuat…</div>';
+    html += '<div class="skeleton-box" style="height:20px;width:45%;margin-bottom:8px"></div>'
+      + '<div class="skeleton-box" style="height:36px;width:100%"></div>';
   }
   html += '</div>';
 

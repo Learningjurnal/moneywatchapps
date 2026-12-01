@@ -749,7 +749,10 @@ var FS_HM_SHOW_LIMIT = 300;
 async function fsRenderHeatmap(force){
   var grid=document.getElementById('hm-grid');
   if(!grid) return;
-  grid.innerHTML='<div style="color:var(--text3);font-size:11.5px;padding:8px 0">Memuat heatmap seluruh BEI…</div>';
+  grid.innerHTML='<div style="grid-column:1/-1;padding:6px 0">'
+    + '<div class="skeleton-box" style="height:16px;width:35%;margin-bottom:8px"></div>'
+    + '<div class="skeleton-box" style="height:72px;width:100%"></div>'
+    + '</div>';
   try {
     var data = await fsFetchUnifiedHeatmapData(force === true);
     if(!document.getElementById('hm-grid')) return; // user navigated away
@@ -959,7 +962,11 @@ async function fsRenderBrokerFlowMode() {
     return;
   }
 
-  c.innerHTML = '<div style="color:var(--text3);text-align:center;padding:32px 20px;font-size:13px">Memuat data akumulasi/distribusi seluruh BEI...</div>';
+  c.innerHTML = '<div class="card" style="padding:18px">'
+    + '<div class="skeleton-box" style="height:18px;width:45%;margin-bottom:10px"></div>'
+    + '<div class="skeleton-box" style="height:32px;width:100%;margin-bottom:8px"></div>'
+    + '<div class="skeleton-box" style="height:32px;width:95%"></div>'
+    + '</div>';
   FS_BROKER_SCAN.loading = true;
 
   try {

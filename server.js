@@ -73,6 +73,20 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 
+// Security Hardening: nonaktifkan header X-Powered-By & terapkan HTTP security headers
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  next();
+});
+
 // FIX AUDIT: express.json()'s default body-size limit is 100kb - a
 // portfolio with a realistic number of transactions (hundreds to
 // thousands, as a multi-year trading history accumulates) easily exceeds
@@ -101,6 +115,11 @@ function createRateLimiter(windowMs, maxRequests, label) {
   return function rateLimiter(req, res, next) {
     const ip = req.ip || req.connection?.remoteAddress || 'unknown';
     const now = Date.now();
+    if (hits.size > 5000) {
+      for (const [k, v] of hits.entries()) {
+        if (now >= v.resetAt) hits.delete(k);
+      }
+    }
     let entry = hits.get(ip);
     if (!entry || now >= entry.resetAt) {
       entry = { count: 0, resetAt: now + windowMs };

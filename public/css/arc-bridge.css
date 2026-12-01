@@ -367,3 +367,25 @@ body.theme-light .topbar-kbd-badge {
   color: #475569;
   border-color: #CBD5E1;
 }
+
+/* ── 9. TYPOGRAPHY & MOBILE RESPONSIVENESS (DESIGN.md v7.0) ───────────────── */
+.ptitle, .ctitle {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 640px) {
+  .dossier-split-container,
+  .settings-cat-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .cheader {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal,
+  .modal-box,
+  .auth-split-box {
+    max-width: calc(100vw - 20px) !important;
+  }
+}
