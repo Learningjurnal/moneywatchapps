@@ -1,6 +1,6 @@
 {
-  "version": "20261101",
-  "trained_at": "2026-11-01T09:55:06.505059",
+  "version": "20261201",
+  "trained_at": "2026-12-01T20:10:56.390715",
   "feature_names": [
     "sma_ratio",
     "rsi14",
@@ -18,13 +18,13 @@
   "tp_atr_mult": 2.5,
   "atr_period": 14,
   "max_hold_days": 20,
-  "buy_threshold": 0.4475242793560028,
-  "sell_threshold": 0.31141331791877747,
+  "buy_threshold": 0.4555428624153137,
+  "sell_threshold": 0.30525872111320496,
   "buy_percentile": 80,
   "sell_percentile": 20,
-  "base_rate": 0.3186362471161241,
-  "buy_precision_at_threshold": 0.31882202304737517,
-  "buy_signal_rate_test": 0.20020507562163548,
+  "base_rate": 0.3347107438016529,
+  "buy_precision_at_threshold": 0.3496774193548387,
+  "buy_signal_rate_test": 0.20015495867768596,
   "tickers_used": [
     "BBCA.JK",
     "BBRI.JK",
@@ -47,21 +47,21 @@
     "EXCL.JK",
     "JSMR.JK"
   ],
-  "n_train": 15558,
-  "n_test": 3901,
-  "test_accuracy": 0.6362471161240707,
-  "test_roc_auc": 0.5114589027371943,
+  "n_train": 15450,
+  "n_test": 3872,
+  "test_accuracy": 0.6244834710743802,
+  "test_roc_auc": 0.5115501111877924,
   "feature_importance": {
-    "sma_ratio": 0.11666389554738998,
-    "rsi14": 0.0877014771103859,
-    "mom20": 0.0973784402012825,
-    "vol_ratio": 0.08624398708343506,
-    "volatility20": 0.11301974207162857,
-    "dist_high20": 0.1109708920121193,
-    "atr_pct": 0.09445507824420929,
-    "ema20_slope5": 0.09998809546232224,
-    "dist_ema20": 0.08722613751888275,
-    "atr_ratio_20": 0.10635227710008621
+    "sma_ratio": 0.11411014944314957,
+    "rsi14": 0.08154314756393433,
+    "mom20": 0.10240340977907181,
+    "vol_ratio": 0.08170031011104584,
+    "volatility20": 0.11372844874858856,
+    "dist_high20": 0.10291773825883865,
+    "atr_pct": 0.09743627905845642,
+    "ema20_slope5": 0.11091426014900208,
+    "dist_ema20": 0.09174888581037521,
+    "atr_ratio_20": 0.1034974604845047
   },
   "disclaimer": "Model statistik untuk edukasi/backtesting — bukan rekomendasi investasi."
 }
