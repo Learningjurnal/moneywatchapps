@@ -623,16 +623,16 @@ function renderDecisionWaterfallView(h) {
 
   var html = '<div style="display:flex;flex-direction:column;gap:18px">'
     // Top Decision Header Banner
-    + '<div class="card" style="padding:18px 20px;background:linear-gradient(135deg,rgba(15,23,42,0.85),rgba(30,41,59,0.85));border:1px solid var(--border2);border-radius:12px">'
+    + '<div class="card" style="padding:18px 20px;background:linear-gradient(135deg,rgba(59,130,246,0.08),var(--bg2));border:1px solid var(--border2);border-radius:12px">'
     + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">'
     + '<div>'
     + '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">'
-    + '<h3 style="margin:0;font-size:18px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px">'
+    + '<h3 style="margin:0;font-size:18px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px">'
     + (typeof getStockLogoHtml === 'function' ? getStockLogoHtml(tk, 24) : '')
     + 'Decision Waterfall: <span class="mono" style="color:var(--accent)">' + tk + '</span></h3>'
     + statusBadge
     + '</div>'
-    + '<div style="font-size:11.5px;color:var(--text3);line-height:1.5">'
+    + '<div style="font-size:11.5px;color:var(--text2);line-height:1.5">'
     + 'Didekomposisi dari bukti multi-faktor: Teknikal, Smart Money, Aliran Asing, Rezim Pasar, dan Batasan Risiko Finansial.'
     + '</div>'
     + '</div>'
