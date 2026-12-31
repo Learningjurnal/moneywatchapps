@@ -1051,6 +1051,9 @@ function renderDividen(){
     });
   }
 
+  // ── Chart: Akumulasi Dividen Bulanan Per Tahun ──
+  if(typeof renderDivMonthlyAccumulationChart==='function') renderDivMonthlyAccumulationChart();
+
   // ── Proyeksi 5 tahun ──
   var baseYr = totalNet > 0 ? totalNet : (ytdNet||1000000);
   var projYears=[2027,2028,2029,2030,2031];
@@ -1693,5 +1696,138 @@ function updateManualPrice(ticker, val){
 window.openMarketSyncModal = openMarketSyncModal;
 window.applyManualIhsg = applyManualIhsg;
 window.updateManualPrice = updateManualPrice;
+
+// ── Grafik Akumulasi Dividen Bulanan Per Tahun (Jan – Des) ──
+var DIV_MONTHLY_MODE = 'cum'; // 'cum' = Akumulasi YTD, 'monthly' = Per Bulan
+
+function computeDivMonthlyAccumulation(divList, refDate) {
+  var list = Array.isArray(divList) ? divList : [];
+  var byYear = {};
+  var now = (refDate && typeof refDate.getFullYear === 'function') ? refDate : new Date();
+  var curYear = String(now.getFullYear());
+  var curMonthIdx = now.getMonth(); // 0..11
+
+  list.forEach(function(d) {
+    if (!d || !d.date || typeof d.date !== 'string' || d.date.length < 7) return;
+    var yr = d.date.slice(0, 4);
+    var mo = parseInt(d.date.slice(5, 7), 10);
+    if (!/^\d{4}$/.test(yr) || !isFinite(mo) || mo < 1 || mo > 12) return;
+    if (!byYear[yr]) byYear[yr] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    byYear[yr][mo - 1] += Math.round(Number(d.net) || 0);
+  });
+
+  var years = Object.keys(byYear).sort();
+  return years.map(function(yr) {
+    var monthly = byYear[yr].slice();
+    var cumulative = [];
+    var running = 0;
+    for (var m = 0; m < 12; m++) {
+      running += monthly[m];
+      if (yr === curYear && m > curMonthIdx && monthly[m] === 0) {
+        cumulative.push(null);
+      } else {
+        cumulative.push(running);
+      }
+    }
+    return { year: yr, monthly: monthly, cumulative: cumulative, total: running };
+  });
+}
+
+function setDivMonthlyCumMode(mode, btn) {
+  DIV_MONTHLY_MODE = (mode === 'monthly') ? 'monthly' : 'cum';
+  var wrap = document.getElementById('div-monthly-cum-mode');
+  if (wrap) {
+    wrap.querySelectorAll('.pbtn').forEach(function(b) { b.classList.remove('on'); });
+  }
+  if (btn && btn.classList) btn.classList.add('on');
+  renderDivMonthlyAccumulationChart();
+}
+
+function renderDivMonthlyAccumulationChart() {
+  if (typeof kc === 'function') kc('divMonthlyCum');
+  var cv = el('divMonthlyCumChart');
+  var cw = el('div-monthly-cum-cw');
+  var emptyBox = el('div-monthly-cum-empty');
+  if (!cv) return;
+
+  var series = computeDivMonthlyAccumulation(typeof dividends !== 'undefined' ? dividends : []);
+  if (!series.length) {
+    if (cw) cw.style.display = 'none';
+    if (emptyBox) emptyBox.style.display = 'block';
+    return;
+  }
+  if (cw) cw.style.display = '';
+  if (emptyBox) emptyBox.style.display = 'none';
+
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  var palette = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#84CC16'];
+  var isCum = (DIV_MONTHLY_MODE === 'cum');
+  var tickColor = (typeof _chartTextColor === 'function') ? _chartTextColor('--text2', '#CBD5E1') : '#CBD5E1';
+  var tickCfg = { color: tickColor, font: { family: '"JetBrains Mono", "Fira Code", monospace', size: 10, weight: 'bold' } };
+
+  // Tampilkan paling banyak 6 tahun terbaru agar grafik tetap terbaca rapi
+  var visibleSeries = series.slice(-6);
+  var datasets = visibleSeries.map(function(s, idx) {
+    var col = palette[idx % palette.length];
+    var isLatest = (idx === visibleSeries.length - 1);
+    if (isCum) {
+      return {
+        label: s.year + ' (Rp ' + fmtK(s.total) + ')',
+        data: s.cumulative,
+        borderColor: col,
+        backgroundColor: isLatest ? 'rgba(59, 130, 246, 0.10)' : 'transparent',
+        borderWidth: isLatest ? 2.5 : 1.8,
+        pointRadius: isLatest ? 3.5 : 2.5,
+        pointHoverRadius: 5,
+        tension: 0.25,
+        fill: isLatest,
+        spanGaps: false
+      };
+    }
+    return {
+      label: s.year,
+      data: s.monthly,
+      backgroundColor: col,
+      borderRadius: 3
+    };
+  });
+
+  charts['divMonthlyCum'] = new Chart(cv, {
+    type: isCum ? 'line' : 'bar',
+    data: { labels: MONTHS, datasets: datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: { color: tickColor, boxWidth: 10, font: { size: 10, weight: 'bold', family: '"JetBrains Mono", "Fira Code", monospace' } }
+        },
+        tooltip: Object.assign({}, TT, {
+          callbacks: {
+            label: function(c) {
+              if (c.parsed.y === null || c.parsed.y === undefined) return null;
+              return c.dataset.label.split(' ')[0] + ': Rp ' + fmtK(c.parsed.y);
+            }
+          }
+        })
+      },
+      scales: {
+        x: { grid: { color: GC }, ticks: tickCfg },
+        y: {
+          position: 'right',
+          grid: { color: GC },
+          ticks: Object.assign({}, tickCfg, { callback: function(v) { return 'Rp ' + fmtK(v); } })
+        }
+      }
+    }
+  });
+}
+
+window.computeDivMonthlyAccumulation = computeDivMonthlyAccumulation;
+window.setDivMonthlyCumMode = setDivMonthlyCumMode;
+window.renderDivMonthlyAccumulationChart = renderDivMonthlyAccumulationChart;
 
 

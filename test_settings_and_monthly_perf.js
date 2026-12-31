@@ -243,6 +243,40 @@ test('35-settings.js defines tab switching and categorizes views strictly matchi
   assert.strictEqual(getVisibleCategories().length, 6, 'When all tab is selected, ALL categories are visible');
 });
 
+// 5. Test Dividend Monthly Accumulation per Year (04-render.js + index.html)
+test('index.html & 04-render.js computeDivMonthlyAccumulation accurately accumulates dividends per year', () => {
+  assert.ok(indexHtml.includes('id="divMonthlyCumChart"'), 'index.html must contain divMonthlyCumChart canvas');
+  assert.ok(indexHtml.includes('id="div-monthly-cum-mode"'), 'index.html must contain div-monthly-cum-mode toggle');
+
+  const renderJs = fs.readFileSync(path.join(__dirname, 'public', 'js', '04-render.js'), 'utf8');
+  const match = renderJs.match(/function computeDivMonthlyAccumulation[\s\S]*?\n\}/);
+  assert.ok(match, '04-render.js must define computeDivMonthlyAccumulation');
+
+  const sandbox = { window: {}, console: console };
+  vm.createContext(sandbox);
+  vm.runInContext(match[0], sandbox);
+
+  const sampleDivs = [
+    { date: '2025-03-10', ticker: 'BBCA', net: 500000 },
+    { date: '2025-03-25', ticker: 'BMRI', net: 300000 },
+    { date: '2025-06-15', ticker: 'TLKM', net: 200000 },
+    { date: '2026-04-05', ticker: 'BBCA', net: 600000 }
+  ];
+  const res = sandbox.computeDivMonthlyAccumulation(sampleDivs, new Date('2026-05-15T00:00:00Z'));
+  assert.strictEqual(res.length, 2, 'Should produce 2 years (2025 and 2026)');
+
+  const y25 = res.find(r => r.year === '2025');
+  assert.strictEqual(y25.monthly[2], 800000, '2025 March should sum 500k + 300k');
+  assert.strictEqual(y25.cumulative[2], 800000, '2025 March cumulative = 800k');
+  assert.strictEqual(y25.cumulative[5], 1000000, '2025 June cumulative = 1,000k');
+  assert.strictEqual(y25.cumulative[11], 1000000, '2025 December cumulative = 1,000k');
+
+  const y26 = res.find(r => r.year === '2026');
+  assert.strictEqual(y26.cumulative[3], 600000, '2026 April cumulative = 600k');
+  assert.strictEqual(y26.cumulative[4], 600000, '2026 May (current month) cumulative = 600k');
+  assert.strictEqual(y26.cumulative[6], null, '2026 July (future month) should be null');
+});
+
 console.log('====================================================');
 console.log(`TOTAL: ${passedTests} passed, ${totalTests - passedTests} failed, ${totalTests} total`);
 console.log('====================================================');
